@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Quiet List</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#eef4ee;--sur:#fff;--bdr:#d4e8d4;--bdr2:#b0ceb0;
+  --txt:#1e3a1e;--mut:#5a8a60;--hin:#9ab8a0;
+  --acc:#2e7a3e;--abg:#c8e0c8;--don:#a0bea8;
+  --red:#7a3030;--redbg:#fdf6f6;--redbdr:#f0dede;
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;font-size:16px;-webkit-tap-highlight-color:transparent}
+.app{max-width:480px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.hdr{padding:16px 20px 0;background:var(--bg);position:sticky;top:0;z-index:10}
+.toprow{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.davenav{display:flex;align-items:center;gap:8px}
+.nbtn{width:34px;height:34px;border-radius:50%;border:1px solid var(--bdr);background:var(--sur);color:var(--mut);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.nbtn:active{background:var(--abg)}
+.dlbl{font-size:14px;font-weight:700;color:var(--txt);text-align:center;min-width:148px}
+.tbtn{font-size:12px;padding:6px 14px;border-radius:20px;border:1px solid var(--bdr);background:var(--sur);color:var(--mut);cursor:pointer;font-weight:500}
+.tbtn:active{background:var(--abg)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--bdr);border-radius:12px;padding:3px;margin-bottom:10px}
+.sb{font-size:14px;font-weight:500;padding:9px 4px;border-radius:9px;text-align:center;color:var(--mut);cursor:pointer}
+.sb.a{background:var(--sur);color:var(--acc);font-weight:700}
+.databar{display:flex;gap:8px;margin-bottom:5px}
+.dbtn{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:9px;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;border:1.5px solid var(--bdr2);background:var(--sur);color:var(--acc)}
+.dbtn:active{background:var(--abg)}
+.dbtn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dnote{font-size:11px;color:var(--hin);text-align:center;margin-bottom:10px}
+.tabgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:4px}
+.tabgrid.hidden{display:none}
+.tabbtn{background:var(--sur);border:1.5px solid var(--bdr);border-radius:10px;padding:8px 4px;text-align:center;cursor:pointer;font-size:13px;font-weight:500;color:var(--mut)}
+.tabbtn:active{background:var(--abg)}
+.tabbtn.act{background:var(--abg);border-color:var(--acc);color:var(--acc);font-weight:700}
+.tabcount{font-size:11px;font-weight:400;display:block;margin-top:2px;color:var(--hin)}
+.tabbtn.act .tabcount{color:var(--mut)}
+.cnt{flex:1;padding:12px 20px 20px;overflow-y:auto}
+.empty{text-align:center;padding:40px 20px;color:var(--hin);font-size:15px;line-height:1.7}
+.infobar{border-radius:10px;padding:9px 14px;font-size:13px;margin-bottom:10px;text-align:center}
+.infopast{background:var(--sur);border:1px solid var(--bdr);color:var(--mut)}
+.infofut{background:var(--abg);border:1px solid var(--acc);color:var(--acc);font-weight:500}
+.capw{text-align:center;font-size:13px;color:var(--mut);padding:9px;background:var(--sur);border:1px solid var(--bdr);border-radius:10px;margin-bottom:10px}
+.tc{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:13px 15px;margin-bottom:10px;display:flex;align-items:flex-start;gap:11px}
+.tc.done{opacity:.5}
+.ck{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--bdr2);flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ck.ticked{background:var(--acc);border-color:var(--acc)}
+.ck svg{display:none}
+.ck.ticked svg{display:block}
+.tb{flex:1;min-width:0}
+.tt{font-size:15px;line-height:1.4;color:var(--txt);word-break:break-word}
+.tt.struck{text-decoration:line-through;color:var(--don)}
+.tm{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+.ctag{font-size:11px;background:var(--abg);color:var(--acc);border-radius:20px;padding:2px 9px;font-weight:500}
+.btn{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--bdr);background:var(--bg);color:var(--mut);cursor:pointer;font-weight:500}
+.btn:active{background:var(--abg)}
+.btndel{color:var(--red);border-color:var(--redbdr);background:var(--redbg)}
+.addbar{padding:10px 20px 14px;background:var(--bg);border-top:1px solid var(--bdr);position:sticky;bottom:0}
+.addrow{display:flex;gap:8px;align-items:center}
+.addinput{flex:1;padding:12px 15px;border-radius:14px;border:1.5px solid var(--bdr);background:var(--sur);font-size:15px;color:var(--txt);font-family:inherit;-webkit-appearance:none}
+.addinput:focus{outline:none;border-color:var(--acc)}
+.addinput::placeholder{color:var(--hin)}
+.addbtn{width:48px;height:48px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.addbtn:active{opacity:.8}
+.addbtn:disabled{opacity:.3}
+.kstrip{padding:10px 20px 16px;background:var(--bg);border-top:1px solid var(--bdr)}
+.krow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:8px}
+.kc{background:var(--sur);border:1px solid var(--bdr);border-radius:10px;padding:8px 6px;text-align:center}
+.kl{font-size:10px;color:var(--mut);font-weight:500;text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.kv{font-size:20px;font-weight:700;color:var(--acc);line-height:1}
+.ks{font-size:10px;color:var(--hin);margin-top:2px}
+.pbg{height:4px;background:var(--bdr);border-radius:20px;overflow:hidden}
+.pfil{height:100%;border-radius:20px;background:var(--acc);transition:width .3s}
+.plbls{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin-bottom:4px}
+.pcard{background:var(--sur);border:1px solid var(--bdr);border-radius:14px;padding:14px 15px;margin-bottom:10px}
+.ptop{display:flex;align-items:flex-start;gap:10px}
+.porder{display:flex;flex-direction:column;gap:4px;flex-shrink:0;padding-top:2px}
+.obtn{width:30px;height:30px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--mut);font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.obtn:active{background:var(--abg)}
+.obtn:disabled{opacity:.2;cursor:default}
+.pinfo{flex:1;min-width:0}
+.ppri{font-size:10px;font-weight:700;letter-spacing:.06em;margin-bottom:3px}
+.pname{font-size:16px;font-weight:700;color:var(--txt)}
+.pdate{font-size:12px;margin-top:4px;cursor:pointer;display:inline-block}
+.pacts{display:flex;gap:6px;flex-shrink:0}
+.pbtn{font-size:12px;padding:5px 11px;border-radius:20px;border:1px solid var(--bdr);background:var(--bg);color:var(--mut);cursor:pointer;font-weight:500}
+.pbtn:active{background:var(--abg)}
+.pbtn-acc{color:var(--acc);border-color:var(--abg);background:var(--abg)}
+.pbtn-del{color:var(--red);border-color:var(--redbdr);background:var(--redbg)}
+.cal{background:var(--bg);border:1px solid var(--bdr);border-radius:12px;padding:12px;margin-top:10px}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.caltitle{font-size:14px;font-weight:700;color:var(--txt)}
+.calnav{width:32px;height:32px;border-radius:50%;border:1px solid var(--bdr);background:var(--sur);color:var(--mut);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.calnav:active{background:var(--abg)}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:10px}
+.caldow{font-size:10px;font-weight:600;color:var(--mut);text-align:center;padding:3px 0}
+.calday{font-size:13px;padding:8px 2px;border-radius:8px;text-align:center;color:var(--txt);border:1px solid transparent}
+.calday.avail{cursor:pointer}
+.calday.avail:active{background:var(--abg)}
+.calday.past{color:var(--hin)}
+.calday.tod{font-weight:700;color:var(--acc);border-color:var(--acc)}
+.calday.sel{background:var(--acc);color:#fff;font-weight:700;border-color:var(--acc)}
+.calbtns{display:flex;gap:8px}
+.calok{flex:1;padding:10px;border-radius:10px;background:var(--acc);color:#fff;font-size:13px;font-weight:600;border:none;cursor:pointer}
+.calok:disabled{opacity:.35}
+.calok:active{opacity:.8}
+.calclear{padding:10px 16px;border-radius:10px;background:var(--redbg);color:var(--red);font-size:13px;font-weight:600;border:1px solid var(--redbdr);cursor:pointer}
+.calclear:active{opacity:.8}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(20,40,20,.4);z-index:300;align-items:flex-end;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg);border-radius:20px 20px 0 0;padding:24px 20px 36px;width:100%;max-width:480px}
+.modal-title{font-size:16px;font-weight:700;color:var(--txt);margin-bottom:14px}
+.modal-input{width:100%;padding:13px 15px;border-radius:10px;border:1.5px solid var(--bdr);background:var(--sur);font-size:15px;color:var(--txt);font-family:inherit;-webkit-appearance:none;margin-bottom:12px}
+.modal-input:focus{outline:none;border-color:var(--acc)}
+.prigrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.pribtn{padding:11px;border-radius:10px;border:1.5px solid var(--bdr);background:var(--sur);font-size:14px;cursor:pointer;font-weight:500;color:var(--txt);text-align:center}
+.pribtn:active{background:var(--abg)}
+.pribtn.picked{border-color:var(--acc);background:var(--abg);color:var(--acc);font-weight:700}
+.prilab{font-size:12px;color:var(--mut);margin-bottom:8px;font-weight:500}
+.modal-btns{display:flex;gap:8px;margin-top:16px}
+.mbtn{flex:1;padding:13px;border-radius:10px;border:none;font-size:14px;font-weight:600;cursor:pointer}
+.mbtn-ok{background:var(--acc);color:#fff}
+.mbtn-ok:active{opacity:.8}
+.mbtn-cancel{background:var(--sur);border:1px solid var(--bdr);color:var(--mut)}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--acc);color:#fff;font-size:13px;font-weight:500;padding:10px 20px;border-radius:20px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:400;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hdr">
+    <div class="toprow">
+      <div class="davenav">
+        <button class="nbtn" id="btn-prev">‹</button>
+        <div class="dlbl" id="dlbl"></div>
+        <button class="nbtn" id="btn-next">›</button>
+      </div>
+      <button class="tbtn" id="btn-today">Today</button>
+    </div>
+    <div class="seg">
+      <div class="sb" id="seg-tasks">Tasks</div>
+      <div class="sb" id="seg-projects">Projects</div>
+    </div>
+    <div class="databar">
+      <button class="dbtn" id="btn-save">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Save
+      </button>
+      <button class="dbtn" id="btn-load">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>Load
+      </button>
+      <input type="file" id="filein" accept=".json" style="display:none">
+    </div>
+    <div class="dnote">Save → iCloud Drive &nbsp;·&nbsp; Load → pick saved file</div>
+    <div class="tabgrid hidden" id="tabgrid"></div>
+  </div>
+  <div class="cnt" id="cnt"></div>
+  <div id="addsec"></div>
+  <div class="kstrip" id="kstrip"></div>
+</div>
+
+<div class="modal-bg" id="modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Project</div>
+    <input class="modal-input" id="modal-input" maxlength="80" placeholder="Project name">
+    <div class="prilab">Priority</div>
+    <div class="prigrid" id="prigrid">
+      <button class="pribtn" data-v="high">High</button>
+      <button class="pribtn picked" data-v="medium">Medium</button>
+      <button class="pribtn" data-v="low">Low</button>
+      <button class="pribtn" data-v="backlog">Backlog</button>
+    </div>
+    <div class="modal-btns">
+      <button class="mbtn mbtn-cancel" id="modal-cancel">Cancel</button>
+      <button class="mbtn mbtn-ok" id="modal-ok">OK</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+// ── Config ───────────────────────────────────────────────────
+const TABS = ['important','meaningful','optional'];
+const TLABELS = {important:'Important',meaningful:'Meaningful',optional:'Optional'};
+const MAX = 4;
+const PRI = {
+  high:    {label:'HIGH',    color:'#c0392b'},
+  medium:  {label:'MEDIUM',  color:'#e67e22'},
+  low:     {label:'LOW',     color:'var(--acc)'},
+  backlog: {label:'BACKLOG', color:'var(--hin)'}
+};
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+
+// ── State ────────────────────────────────────────────────────
+let mode = 'tasks';
+let taskTab = 'important';
+let dayOffset = 0;
+let db = {};
+let projects = [];
+let calOpenPi = -1;   // which project has calendar open (-1 = none)
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calSelected = null;
+let modalMode = null; // 'new' or 'edit'
+let modalPi = -1;
+let modalPri = 'medium';
+
+// ── Date utils ───────────────────────────────────────────────
+function dateKey(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  return d.toISOString().slice(0, 10);
+}
+
+function offsetOf(key) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(key + 'T00:00:00');
+  return Math.round((d - today) / 86400000);
+}
+
+function formatDate(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  const base = DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3);
+  if (offset === 0) return 'Today · ' + base;
+  if (offset === -1) return 'Yesterday · ' + base;
+  if (offset === 1) return 'Tomorrow · ' + base;
+  return base + ' ' + d.getFullYear();
+}
+
+function prettyKey(key) {
+  const d = new Date(key + 'T00:00:00');
+  return DAYS[d.getDay()] + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].slice(0,3);
+}
+
+// ── DB access ────────────────────────────────────────────────
+function getDay(offset) {
+  const k = dateKey(offset);
+  if (!db[k]) db[k] = {};
+  TABS.forEach(t => { if (!db[k][t]) db[k][t] = []; });
+  return db[k];
+}
+
+// ── Persistence ──────────────────────────────────────────────
+function pack() {
+  return { _v: 6, projects, days: db };
+}
+
+function unpack(raw) {
+  let days = raw.days || {};
+  ['_v','projects','habits','_meta'].forEach(k => delete days[k]);
+  Object.keys(days).forEach(k => {
+    if (!days[k] || typeof days[k] !== 'object') { delete days[k]; return; }
+    TABS.forEach(t => { if (!days[k][t]) days[k][t] = []; });
+  });
+  return {
+    days,
+    projects: raw.projects || []
+  };
+}
+
+function save() {
+  try { localStorage.setItem('ql6', JSON.stringify(pack())); } catch(e) {}
+}
+
+function loadLS() {
+  try {
+    const s = localStorage.getItem('ql6');
+    if (!s) return;
+    const { days, projects: p } = unpack(JSON.parse(s));
+    db = days;
+    projects = p;
+  } catch(e) {}
+}
+
+document.getElementById('btn-save').addEventListener('click', () => {
+  try {
+    const b = new Blob([JSON.stringify(pack(), null, 2)], {type:'application/json'});
+    const u = URL.createObjectURL(b);
+    const a = document.createElement('a');
+    a.href = u; a.download = 'quiet-list.json';
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(u), 1000);
+    toast('Saved ✓');
+  } catch(e) { toast('Save failed'); }
+});
+
+document.getElementById('btn-load').addEventListener('click', () => {
+  document.getElementById('filein').click();
+});
+
+document.getElementById('filein').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const { days, projects: p } = unpack(JSON.parse(ev.target.result));
+      db = Object.assign({}, db, days);
+      if (p.length) projects = p;
+      save(); render();
+      toast('Loaded ✓');
+    } catch(x) { toast('Could not read file'); }
+  };
+  r.readAsText(f);
+  e.target.value = '';
+});
+
+// ── Toast ────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => { if (el.textContent === msg) el.classList.remove('show'); }, 2500);
+}
+
+// ── Modal ────────────────────────────────────────────────────
+function setPri(v) {
+  modalPri = v;
+  document.querySelectorAll('.pribtn').forEach(b => {
+    b.classList.toggle('picked', b.dataset.v === v);
+  });
+}
+
+document.querySelectorAll('.pribtn').forEach(b => {
+  b.addEventListener('click', () => setPri(b.dataset.v));
+});
+
+function openModal(title, name, pri) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-input').value = name || '';
+  document.getElementById('modal-input').placeholder = 'Project name';
+  setPri(pri || 'medium');
+  document.getElementById('modal').classList.add('open');
+  setTimeout(() => {
+    const inp = document.getElementById('modal-input');
+    inp.focus();
+    if (name) inp.select();
+  }, 100);
+}
+
+function closeModal() {
+  document.getElementById('modal').classList.remove('open');
+}
+
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+
+document.getElementById('modal-ok').addEventListener('click', () => {
+  const name = document.getElementById('modal-input').value.trim();
+  if (!name) { toast('Please enter a name'); return; }
+  if (modalMode === 'new') {
+    projects.push({ id: Date.now(), name, priority: modalPri, due: null });
+    toast('Project added');
+  } else if (modalMode === 'edit' && modalPi >= 0) {
+    projects[modalPi].name = name;
+    projects[modalPi].priority = modalPri;
+    toast('Updated');
+  }
+  closeModal();
+  save();
+  render();
+});
+
+document.getElementById('modal-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('modal-ok').click();
+});
+
+// ── Navigation ───────────────────────────────────────────────
+document.getElementById('btn-prev').addEventListener('click', () => { dayOffset--; render(); });
+document.getElementById('btn-next').addEventListener('click', () => {
+  if (dayOffset < 1) { dayOffset++; render(); }
+});
+document.getElementById('btn-today').addEventListener('click', () => { dayOffset = 0; render(); });
+document.getElementById('seg-tasks').addEventListener('click', () => { mode = 'tasks'; render(); });
+document.getElementById('seg-projects').addEventListener('click', () => { mode = 'projects'; render(); });
+
+// ── Render ────────────────────────────────────────────────────
+function render() {
+  document.getElementById('dlbl').textContent = formatDate(dayOffset);
+  const nx = document.getElementById('btn-next');
+  nx.style.opacity = dayOffset >= 1 ? '0.3' : '1';
+  nx.disabled = dayOffset >= 1;
+  document.getElementById('seg-tasks').className = 'sb' + (mode === 'tasks' ? ' a' : '');
+  document.getElementById('seg-projects').className = 'sb' + (mode === 'projects' ? ' a' : '');
+  if (mode === 'tasks') renderTasks();
+  else renderProjects();
+}
+
+// ── Tasks ────────────────────────────────────────────────────
+function renderTasks() {
+  const isToday = dayOffset === 0;
+  const isFuture = dayOffset > 0;
+  const day = getDay(dayOffset);
+
+  // Tab grid
+  const tg = document.getElementById('tabgrid');
+  tg.className = 'tabgrid';
+  tg.innerHTML = TABS.map(t =>
+    `<button class="tabbtn${t === taskTab ? ' act' : ''}" data-tab="${t}">
+      ${TLABELS[t]}<span class="tabcount">${(day[t]||[]).length}/4</span>
+    </button>`
+  ).join('');
+  tg.querySelectorAll('[data-tab]').forEach(b => {
+    b.addEventListener('click', () => { taskTab = b.dataset.tab; render(); });
+  });
+
+  const tasks = day[taskTab] || [];
+  const atCap = tasks.length >= MAX;
+  let h = '';
+
+  if (isFuture) h += `<div class="infobar infofut">Planning ${formatDate(dayOffset)}</div>`;
+  else if (!isToday) h += `<div class="infobar infopast">Past day — use Carry over for unfinished tasks</div>`;
+  if (atCap) h += `<div class="capw">Tab full — max ${MAX} tasks</div>`;
+
+  if (!tasks.length) {
+    h += `<div class="empty">${isToday ? 'Nothing yet.<br>Add your first task below.' : isFuture ? 'No tasks planned yet.' : 'No tasks this day.'}</div>`;
+  } else {
+    tasks.forEach((task, i) => {
+      h += `<div class="tc${task.done ? ' done' : ''}">
+        <div class="ck${task.done ? ' ticked' : ''}" data-action="tick" data-o="${dayOffset}" data-t="${taskTab}" data-i="${i}">
+          <svg width="12" height="10" viewBox="0 0 12 10" fill="none">
+            <path d="M1 5l3.5 3.5L11 1" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="tb">
+          <div class="tt${task.done ? ' struck' : ''}">${esc(task.text)}</div>
+          <div class="tm">
+            ${task.from ? `<span class="ctag">from ${prettyKey(task.from)}</span>` : ''}
+            ${!isToday && !isFuture && !task.done ? `<button class="btn" data-action="carry" data-o="${dayOffset}" data-t="${taskTab}" data-i="${i}">Carry over</button>` : ''}
+            <button class="btn btndel" data-action="del" data-o="${dayOffset}" data-t="${taskTab}" data-i="${i}">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    });
+  }
+
+  document.getElementById('cnt').innerHTML = h;
+
+  // Add bar
+  document.getElementById('addsec').innerHTML = `<div class="addbar">
+    <div class="addrow">
+      <input class="addinput" id="addinput" placeholder="Add a task…" maxlength="120">
+      <button class="addbtn" id="addbtn"${atCap ? ' disabled' : ''}>+</button>
+    </div>
+  </div>`;
+  document.getElementById('addinput').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
+  document.getElementById('addbtn').addEventListener('click', addTask);
+
+  // KPIs
+  let tot = 0, don = 0;
+  TABS.forEach(t => { const ts = day[t]||[]; tot += ts.length; don += ts.filter(x => x.done).length; });
+  const pct = tot ? Math.round(don / tot * 100) : 0;
+  let allTime = 0;
+  Object.values(db).forEach(d => TABS.forEach(t => { if (d[t]) allTime += d[t].filter(x => x.done).length; }));
+  document.getElementById('kstrip').innerHTML = `
+    <div class="krow">
+      <div class="kc"><div class="kl">Done</div><div class="kv">${don}</div><div class="ks">of ${tot}</div></div>
+      <div class="kc"><div class="kl">Rate</div><div class="kv">${tot ? pct + '%' : '—'}</div><div class="ks">${isToday ? 'today' : 'this day'}</div></div>
+      <div class="kc"><div class="kl">All time</div><div class="kv">${allTime}</div><div class="ks">done</div></div>
+    </div>
+    <div class="plbls"><span>${isToday ? 'Today' : 'Progress'}</span><span>${pct}%</span></div>
+    <div class="pbg"><div class="pfil" style="width:${pct}%"></div></div>`;
+
+  // Wire task actions
+  document.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const a = el.dataset.action;
+      const o = parseInt(el.dataset.o);
+      const t = el.dataset.t;
+      const i = parseInt(el.dataset.i);
+      if (a === 'tick') { getDay(o)[t][i].done = !getDay(o)[t][i].done; save(); render(); }
+      else if (a === 'del') { getDay(o)[t].splice(i, 1); save(); render(); }
+      else if (a === 'carry') {
+        const src = getDay(o); const dest = getDay(0);
+        if (dest[t].length >= MAX) { toast('Today\'s ' + TLABELS[t] + ' is full'); return; }
+        const task = src[t].splice(i, 1)[0];
+        dest[t].push({ text: task.text, done: false, from: dateKey(o) });
+        dayOffset = 0; save(); render();
+      }
+    });
+  });
+}
+
+function addTask() {
+  const inp = document.getElementById('addinput'); if (!inp) return;
+  const txt = inp.value.trim(); if (!txt) return;
+  const day = getDay(dayOffset);
+  if (day[taskTab].length >= MAX) { toast('Tab full — max ' + MAX + ' tasks'); return; }
+  day[taskTab].push({ text: txt, done: false, from: null });
+  inp.value = ''; save(); render();
+}
+
+// ── Projects ─────────────────────────────────────────────────
+function dueDateLabel(due, pi) {
+  if (!due) return `<span class="pdate" style="color:var(--acc);text-decoration:underline dotted" data-cal="${pi}">+ Set due date</span>`;
+  const today = dateKey(0);
+  const o = offsetOf(due);
+  if (due < today) return `<span class="pdate" style="color:#c0392b;font-weight:600" data-cal="${pi}">Overdue by ${Math.abs(o)} day${Math.abs(o)===1?'':'s'}</span>`;
+  if (o === 0) return `<span class="pdate" style="color:#c0392b;font-weight:600" data-cal="${pi}">Due today</span>`;
+  if (o === 1) return `<span class="pdate" style="color:#e67e22;font-weight:600" data-cal="${pi}">Due tomorrow</span>`;
+  if (o <= 7) return `<span class="pdate" style="color:#e67e22;font-weight:600" data-cal="${pi}">${prettyKey(due)} · ${o} days left</span>`;
+  return `<span class="pdate" style="color:var(--mut)" data-cal="${pi}">${prettyKey(due)} · ${o} days left</span>`;
+}
+
+function buildCal(pi) {
+  const today = new Date(); today.setHours(0,0,0,0);
+  const first = new Date(calYear, calMonth, 1);
+  const lastDay = new Date(calYear, calMonth + 1, 0).getDate();
+  const startDow = first.getDay();
+  let h = `<div class="cal">
+    <div class="calhead">
+      <button class="calnav" id="cal-prev">‹</button>
+      <div class="caltitle">${MONTHS[calMonth]} ${calYear}</div>
+      <button class="calnav" id="cal-next">›</button>
+    </div>
+    <div class="calgrid">
+      <div class="caldow">Su</div><div class="caldow">Mo</div><div class="caldow">Tu</div>
+      <div class="caldow">We</div><div class="caldow">Th</div><div class="caldow">Fr</div><div class="caldow">Sa</div>`;
+  for (let i = 0; i < startDow; i++) h += `<div class="calday"></div>`;
+  for (let d = 1; d <= lastDay; d++) {
+    const date = new Date(calYear, calMonth, d); date.setHours(0,0,0,0);
+    const key = date.toISOString().slice(0,10);
+    const isPast = date < today && date.getTime() !== today.getTime();
+    const isToday = date.getTime() === today.getTime();
+    const isSel = calSelected === key;
+    let cls = 'calday';
+    if (isPast) cls += ' past';
+    else cls += ' avail';
+    if (isToday) cls += ' tod';
+    if (isSel) cls += ' sel';
+    h += `<div class="${cls}"${!isPast ? ` data-calkey="${key}"` : ''}>${d}</div>`;
+  }
+  h += `</div>
+    <div class="calbtns">
+      <button class="calok" id="cal-ok" data-pi="${pi}"${!calSelected ? ' disabled' : ''}>
+        ${calSelected ? 'Confirm → ' + prettyKey(calSelected) : 'Pick a date'}
+      </button>
+      ${projects[pi].due ? `<button class="calclear" id="cal-clear" data-pi="${pi}">Clear</button>` : ''}
+    </div>
+  </div>`;
+  return h;
+}
+
+function renderProjects() {
+  document.getElementById('tabgrid').className = 'tabgrid hidden';
+  document.getElementById('addsec').innerHTML = '';
+
+  let h = `<div style="margin-bottom:12px">
+    <button id="btn-newproject" style="width:100%;padding:12px;border-radius:12px;border:none;background:var(--acc);color:#fff;font-size:14px;font-weight:600;cursor:pointer">+ New Project</button>
+  </div>`;
+
+  if (!projects.length) {
+    h += `<div class="empty">No projects yet.<br>Tap "+ New Project" to start.</div>`;
+  } else {
+    projects.forEach((p, pi) => {
+      const pr = PRI[p.priority] || PRI.medium;
+      h += `<div class="pcard">
+        <div class="ptop">
+          <div class="porder">
+            <button class="obtn" data-paction="up" data-pi="${pi}"${pi === 0 ? ' disabled' : ''}>↑</button>
+            <button class="obtn" data-paction="down" data-pi="${pi}"${pi === projects.length-1 ? ' disabled' : ''}>↓</button>
+          </div>
+          <div class="pinfo">
+            <div class="ppri" style="color:${pr.color}">#${pi+1} · ${pr.label}</div>
+            <div class="pname">${esc(p.name)}</div>
+            ${dueDateLabel(p.due, pi)}
+          </div>
+          <div class="pacts">
+            <button class="pbtn pbtn-acc" data-paction="edit" data-pi="${pi}">Edit</button>
+            <button class="pbtn pbtn-del" data-paction="del" data-pi="${pi}">Delete</button>
+          </div>
+        </div>
+        ${calOpenPi === pi ? buildCal(pi) : ''}
+      </div>`;
+    });
+  }
+
+  document.getElementById('cnt').innerHTML = h;
+
+  // KPIs
+  const today = dateKey(0);
+  const overdue = projects.filter(p => p.due && p.due < today).length;
+  const soon = projects.filter(p => p.due && p.due >= today && offsetOf(p.due) <= 7).length;
+  document.getElementById('kstrip').innerHTML = `
+    <div class="krow">
+      <div class="kc"><div class="kl">Projects</div><div class="kv">${projects.length}</div><div class="ks">active</div></div>
+      <div class="kc"><div class="kl">Overdue</div><div class="kv" style="color:${overdue ? '#c0392b':'var(--acc)'}">${overdue}</div><div class="ks">projects</div></div>
+      <div class="kc"><div class="kl">Due soon</div><div class="kv" style="color:${soon ? '#e67e22':'var(--acc)'}">${soon}</div><div class="ks">this week</div></div>
+    </div>`;
+
+  // Wire new project button
+  document.getElementById('btn-newproject').addEventListener('click', () => {
+    modalMode = 'new'; modalPi = -1;
+    openModal('New project', '', 'medium');
+  });
+
+  // Wire project actions
+  document.querySelectorAll('[data-paction]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const pi = parseInt(el.dataset.pi);
+      const action = el.dataset.paction;
+      if (action === 'edit') {
+        modalMode = 'edit'; modalPi = pi;
+        openModal('Edit project', projects[pi].name, projects[pi].priority || 'medium');
+      } else if (action === 'del') {
+        if (confirm('Delete "' + projects[pi].name + '"?')) {
+          projects.splice(pi, 1);
+          if (calOpenPi === pi) calOpenPi = -1;
+          save(); render();
+        }
+      } else if (action === 'up' && pi > 0) {
+        [projects[pi], projects[pi-1]] = [projects[pi-1], projects[pi]];
+        save(); render();
+      } else if (action === 'down' && pi < projects.length-1) {
+        [projects[pi], projects[pi+1]] = [projects[pi+1], projects[pi]];
+        save(); render();
+      }
+    });
+  });
+
+  // Wire due date taps
+  document.querySelectorAll('[data-cal]').forEach(el => {
+    el.addEventListener('click', e => {
+      e.stopPropagation();
+      const pi = parseInt(el.dataset.cal);
+      if (calOpenPi === pi) {
+        calOpenPi = -1; calSelected = null;
+      } else {
+        calOpenPi = pi;
+        calSelected = projects[pi].due || null;
+        if (calSelected) {
+          const d = new Date(calSelected + 'T00:00:00');
+          calYear = d.getFullYear(); calMonth = d.getMonth();
+        } else {
+          const n = new Date(); calYear = n.getFullYear(); calMonth = n.getMonth();
+        }
+      }
+      render();
+    });
+  });
+
+  // Wire calendar if open
+  if (calOpenPi >= 0) {
+    document.querySelectorAll('[data-calkey]').forEach(el => {
+      el.addEventListener('click', e => {
+        e.stopPropagation();
+        calSelected = el.dataset.calkey;
+        render();
+      });
+    });
+    const prev = document.getElementById('cal-prev');
+    const next = document.getElementById('cal-next');
+    const ok = document.getElementById('cal-ok');
+    const clear = document.getElementById('cal-clear');
+    if (prev) prev.addEventListener('click', e => {
+      e.stopPropagation();
+      calMonth--; if (calMonth < 0) { calMonth = 11; calYear--; } render();
+    });
+    if (next) next.addEventListener('click', e => {
+      e.stopPropagation();
+      calMonth++; if (calMonth > 11) { calMonth = 0; calYear++; } render();
+    });
+    if (ok) ok.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!calSelected) return;
+      projects[calOpenPi].due = calSelected;
+      calOpenPi = -1; calSelected = null;
+      save(); render(); toast('Due date set');
+    });
+    if (clear) clear.addEventListener('click', e => {
+      e.stopPropagation();
+      projects[calOpenPi].due = null;
+      calOpenPi = -1; calSelected = null;
+      save(); render(); toast('Due date cleared');
+    });
+  }
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+// ── Boot ─────────────────────────────────────────────────────
+loadLS();
+render();
+
+})();
+</script>
+</body>
+</html>
